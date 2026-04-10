@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: eac-command-center
+    staticSite:
+      sourceDir: ./
+      publishDirectory: ./

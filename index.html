@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EAC Command Center</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React 18 from CDN -->
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for JSX -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+// ═══════════════════════════════════════════════════════════════════
+// AMI + FPL DATA
+// ═══════════════════════════════════════════════════════════════════
+const A80 = {
+  "Alamance":[47600,54400,61200,68000,73450,78900,84350,89800],
+  "Alexander":[43500,49700,55900,62100,67100,72050,77050,82000],
+  "Anson":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Ashe":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Avery":[46100,52700,59300,65850,71150,76400,81700,86950],
+  "Beaufort":[43800,50050,56300,62550,67600,72600,77600,82600],
+  "Bladen":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Brunswick":[53200,60800,68400,76000,82100,88200,94250,100350],
+  "Buncombe":[52150,59600,67050,74500,80500,86450,92400,98350],
+  "Burke":[43500,49700,55900,62100,67100,72050,77050,82000],
+  "Cabarrus":[62850,71800,80800,89750,96950,104150,111300,118500],
+  "Caldwell":[43500,49700,55900,62100,67100,72050,77050,82000],
+  "Catawba":[43500,49700,55900,62100,67100,72050,77050,82000],
+  "Chatham":[64750,74000,83250,92500,99900,107300,114700,122100],
+  "Cherokee":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Cleveland":[42950,49050,55200,61300,66250,71150,76050,80950],
+  "Columbus":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Craven":[49500,56550,63600,70650,76350,82000,87650,93300],
+  "Cumberland":[44250,50600,56900,63200,68300,73350,78400,83450],
+  "Davidson":[45000,51400,57850,64250,69400,74550,79700,84850],
+  "Davie":[48550,55500,62450,69350,74900,80450,86000,91550],
+  "Duplin":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Durham":[64750,74000,83250,92500,99900,107300,114700,122100],
+  "Edgecombe":[44350,50650,57000,63300,68400,73450,78500,83600],
+  "Forsyth":[48550,55500,62450,69350,74900,80450,86000,91550],
+  "Franklin":[72950,83400,93800,104200,112550,120900,129250,137550],
+  "Gaston":[62850,71800,80800,89750,96950,104150,111300,118500],
+  "Guilford":[46500,53150,59800,66400,71750,77050,82350,87650],
+  "Harnett":[44250,50600,56900,63200,68300,73350,78400,83450],
+  "Haywood":[43800,50050,56300,62550,67600,72600,77600,82600],
+  "Henderson":[52350,59800,67300,74800,80750,86750,92750,98750],
+  "Iredell":[50750,58000,65250,72500,78300,84100,89900,95700],
+  "Johnston":[72950,83400,93800,104200,112550,120900,129250,137550],
+  "Lee":[45150,51600,58050,64500,69700,74850,80000,85150],
+  "Lincoln":[50050,57200,64350,71500,77250,82950,88700,94400],
+  "Mecklenburg":[62850,71800,80800,89750,96950,104150,111300,118500],
+  "Moore":[48750,55700,62700,69650,75250,80800,86400,91950],
+  "Nash":[44350,50650,57000,63300,68400,73450,78500,83600],
+  "New Hanover":[53200,60800,68400,76000,82100,88200,94250,100350],
+  "Onslow":[45800,52350,58900,65400,70700,75950,81150,86400],
+  "Orange":[64750,74000,83250,92500,99900,107300,114700,122100],
+  "Pender":[53200,60800,68400,76000,82100,88200,94250,100350],
+  "Pitt":[44350,50650,57000,63300,68400,73450,78500,83600],
+  "Randolph":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Robeson":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Rockingham":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Rowan":[45000,51400,57850,64250,69400,74550,79700,84850],
+  "Rutherford":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Stanly":[45300,51800,58250,64700,69900,75050,80250,85400],
+  "Stokes":[48550,55500,62450,69350,74900,80450,86000,91550],
+  "Surry":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Union":[62850,71800,80800,89750,96950,104150,111300,118500],
+  "Wake":[68500,78250,88050,97800,105650,113450,121300,129100],
+  "Watauga":[46100,52700,59300,65850,71150,76400,81700,86950],
+  "Wayne":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Wilkes":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Wilson":[42800,48900,55000,61100,66000,70900,75800,80700],
+  "Yadkin":[48550,55500,62450,69350,74900,80450,86000,91550],
+};
+
+// 200% FPL thresholds [1–8 person] for WAP/HARRP eligibility
+const FPL200=[29160,39440,49720,60000,70280,80560,90840,101120];
+const COUNTIES=Object.keys(A80).sort();
+const fmt=n=>"$"+Number(n).toLocaleString();
+
+// ═══════════════════════════════════════════════════════════════════
+// PROGRAM ENGINE — ACCURATE, SEQUENCED LOGIC
+// ═══════════════════════════════════════════════════════════════════
+function computePlan(f){
+  const{
+    county,hhSize,income,isDukeCust,ownsHome,isRenter,
+    needsHVAC,hvacBroken,needsWaterHeater,needsPanel,needsInsulation,
+    needsRoof,needsPlumbing,hasMoldLead,
+    autoQual,age62plus,isDisabled,hasVeteran,hasChild6,
+    hasHighBill,isRuralUSDA,lieapApproved,dukeAccountCurrent,
+  }=f;
+
+  const idx=Math.min(hhSize-1,7);
+  const limit80=A80[county]?.[idx]??62100;
+  const limit150=Math.round(limit80*1.875);
+  const limit200fpl=FPL200[idx];
+  const limit50=Math.round(limit80*0.625);
+  const inc=Number(income)||0;
+
+  // Tier determination
+  let tier=null;
+  if(autoQual||lieapApproved||inc<=limit80) tier=1;
+  else if(inc<=limit150) tier=2;
+
+  const inWAP=(inc<=limit200fpl)||autoQual;
+  // URP: below 50% AMI AND at least one special needs household member
+  const inURP=inc<=limit50 && (age62plus||isDisabled||hasVeteran||hasChild6);
+  const hasStructural=needsRoof||needsPlumbing||hasMoldLead;
+  const cov=tier===1?1.0:tier===2?0.5:0;
+
+  // ─────────────────────────────────────────────────────────────────
+  // RULE: Structural issues BLOCK energy programs until resolved.
+  // WAP officially defers homes with major unresolved repair issues.
+  // ESNC cannot effectively be installed in a compromised envelope.
+  // ─────────────────────────────────────────────────────────────────
+  const structuralBlocking=hasStructural;
+
+  const programs=[];
+  const blockers=[];
+  let totalFreeValue=0;
+
+  // ══════════════════════════════════════════════════════════════════
+  // TRACK 1 — STRUCTURAL (must resolve before energy)
+  // ══════════════════════════════════════════════════════════════════
+
+  if(needsRoof||hasMoldLead||needsPlumbing){
+
+    // A) URP — best outcome if eligible (forgiven loan)
+    if(inURP){
+      const val=15000;
+      totalFreeValue+=val;
+      programs.push({
+        id:"urp", track:1,
+        name:"NC HFA Urgent Repair Program (URP)",
+        badge:"⚠️ START HERE — BEFORE ALL ELSE",
+        badgeColor:"#f87171",
+        priorityLabel:"TRACK 1 — STEP 1 OF 2",
+        when:"FIRST option for structural repairs when household is below 50% AMI with elderly/disabled/veteran/child under 6.",
+        usageLimits:"One-time assistance per household. Forgiven deferred loan — $5,000 forgiven per year. If you sell the home before the term ends, unpaid balance may be due from equity.",
+        totalCap:fmt(val),
+        totalFree:"Forgiven (effectively FREE)",
+        coverageLabel:"Below 50% AMI + elderly/disabled/veteran/child ≤6 in home",
+        covers:[
+          needsRoof&&"Roof repair or replacement",
+          needsPlumbing&&"Plumbing — if it poses health/safety hazard",
+          hasMoldLead&&"Mold and lead hazard abatement",
+          "Electrical hazards, failing floors, accessibility modifications",
+        ].filter(Boolean),
+        notCovers:["Energy upgrades (HVAC, insulation) — those are Track 2","Cosmetic repairs","Repairs where no health/safety hazard exists"],
+        steps:[
+          {a:"Document everything NOW",d:"Dated photos of roof damage, moisture, mold, or failing systems. All programs require hazard documentation before they will fund anything."},
+          {a:"Contact Gaston County Housing Rehab",d:"128 W. Main Ave, Gastonia · 704-866-6753 · This office administers URP for county residents."},
+          {a:"If within Gastonia city limits, call Kenny Gehrig",d:"150 S. York St, Gastonia · 704-866-6753 · Gastonia's CDBG program grants up to $25,000 for city-limit homeowners — broader eligibility than URP."},
+          {a:"Application: complete URP intake form",d:"Rehabilitation Specialist visits home, documents hazards, prepares work write-up. Homeowner reviews and signs before any work starts."},
+          {a:"After structural is resolved: proceed to Track 2",d:"WAP and ESNC can now proceed. Do not attempt to start energy programs until roof/mold/structural is cleared."},
+        ],
+        contact:"Gaston County Housing Rehab: 704-866-6753 · 128 W. Main Ave\nKenny Gehrig (City of Gastonia): 704-866-6753 · 150 S. York St\nnchfa.com/current-homeowners/repairing-your-home/urgent-repair-program",
+        warning:"WAP will officially defer your home to a waitlist if there is an active roof leak or structural hazard. ESNC cannot install in a home with a compromised envelope. TRACK 1 MUST COME FIRST.",
+      });
+    }
+
+    // B) Gastonia Housing Rehab CDBG (if city limits, broader income)
+    if(!inURP && inc<=limit80){
+      totalFreeValue+=25000;
+      programs.push({
+        id:"gastonia_rehab", track:1,
+        name:"City of Gastonia Housing Rehab (CDBG)",
+        badge:"⚠️ START HERE — CITY LIMITS ONLY",
+        badgeColor:"#f87171",
+        priorityLabel:"TRACK 1 — STEP 1",
+        when:"First option for city-of-Gastonia homeowners below 80% AMI who need roof, plumbing, or structural repair but don't meet URP's special-needs requirement.",
+        usageLimits:"Grants up to $25,000. HUD CDBG funded — availability depends on annual budget cycle. Not guaranteed to be open at all times.",
+        totalCap:"Up to $25,000",
+        totalFree:"Grant — no repayment",
+        coverageLabel:"Low-to-moderate income homeowners within Gastonia city limits",
+        covers:["Roof repair/replacement","Plumbing","Electrical","HVAC","Structural","Accessibility modifications","Water/sewer connection tap fees"],
+        notCovers:["Homeowners outside Gastonia city limits (use URP/Gaston County Rehab instead)","Energy efficiency upgrades — those are Track 2"],
+        steps:[
+          {a:"Confirm you are within Gastonia city limits",d:"If you are in Gastonia city limits, this program can cover more than URP and has broader income eligibility."},
+          {a:"Call Kenny Gehrig directly",d:"Kenny Gehrig, HUD Administrator · 704-866-6753 · 150 S. York St, Gastonia, NC 28053"},
+          {a:"Document all hazards with photos",d:"Roof damage, moisture intrusion, mold, failing systems. Bring this documentation to your appointment."},
+          {a:"After structural resolved: begin Track 2",d:"ESNC and WAP applications can now proceed."},
+        ],
+        contact:"Kenny Gehrig, HUD Admin · 704-866-6753\n150 S. York St, Gastonia, NC 28053",
+        warning:"Energy programs (WAP, ESNC) will defer homes with active roof leaks. Fix structure first.",
+      });
+    }
+
+    // C) USDA Section 504 — rural + age 62+ + below 50% AMI
+    if(isRuralUSDA && age62plus && inc<=limit50){
+      totalFreeValue+=10000;
+      programs.push({
+        id:"usda504", track:1,
+        name:"USDA Section 504 Home Repair Grant",
+        badge:"RURAL · AGE 62+ · HEALTH HAZARD",
+        badgeColor:"#f87171",
+        priorityLabel:"TRACK 1 — LAYER WITH URP",
+        when:"Layer on top of URP for rural homeowners age 62+ with health/safety hazards. Grant requires age 62+ and inability to repay a loan.",
+        usageLimits:"Grant up to $10,000 (for health/safety only). Loan up to $40,000 (1% fixed, 20 years) for any repair. Combined max $50,000. One-time grant; loan can be reopened up to max.",
+        totalCap:"$10K grant + $40K loan",
+        totalFree:"$10,000 grant — no repayment",
+        coverageLabel:"Rural area, age 62+, below 50% AMI, health/safety hazard",
+        covers:["Roof (if health/safety hazard)","Mold/lead abatement","Structural failures","Plumbing","Electrical"],
+        notCovers:["Urban/suburban properties — check rd.usda.gov for rural eligibility map","Cosmetic repairs","Energy upgrades (use ESNC for those)"],
+        steps:[
+          {a:"Verify rural eligibility first",d:"rd.usda.gov/eligibility — enter address to confirm property is in USDA-eligible rural area. Do this before anything else."},
+          {a:"Photograph all health/safety hazards",d:"Grants are exclusively for hazard removal — document everything with dated photos."},
+          {a:"Contact USDA NC Rural Development",d:"919-873-2000 · rd.usda.gov · Allow 60–90 days for processing."},
+          {a:"Can stack with URP on same home if covering different items",d:"Confirm with Gaston County Housing Rehab before stacking."},
+        ],
+        contact:"USDA NC Rural Development · 919-873-2000\nrd.usda.gov",
+        warning:"60–90 day processing time. Confirm rural eligibility map before applying — this is a hard requirement.",
+      });
+    }
+
+    // D) Habitat Critical Home Repair (last resort / parallel)
+    programs.push({
+      id:"habitat", track:1,
+      name:"Habitat Charlotte Region — Critical Home Repair",
+      badge:"LAST RESORT — 12–14 MONTH WAIT",
+      badgeColor:"#94a3b8",
+      priorityLabel:"TRACK 1 — BACKUP OPTION",
+      when:"Apply as a backup simultaneously with URP/CDBG. 12–14 month wait means you apply now and keep other tracks moving. Good for health/safety critical roof or structural issues if other programs are exhausted or oversubscribed.",
+      usageLimits:"Free — no payment if approved. Recapture clause if home is sold within 5 years. Must own home 5+ years, no foreclosure risk, property taxes current.",
+      totalCap:"Free repairs (value varies)",
+      totalFree:"FREE — subject to approval",
+      coverageLabel:"AMI-based income eligibility, owner 5+ years, no foreclosure risk",
+      covers:["Roof (health/safety critical)","Structural failures","Accessibility modifications"],
+      notCovers:["Energy upgrades","Non-critical repairs","Renters","Recent homeowners (must own 5+ years)"],
+      steps:[
+        {a:"Apply NOW as a backup",d:"12–14 month wait — apply immediately while running URP/CDBG simultaneously."},
+        {a:"Visit habitatcltregion.org/get-support/critical-home-repair",d:"Complete the online intake. Have income documents, mortgage statement, and photo documentation of hazards ready."},
+      ],
+      contact:"Habitat Charlotte Region\nhabitatcltregion.org/get-support/critical-home-repair",
+      warning:"Apply now but do not wait on this. Run URP and CDBG in parallel — Habitat is the safety net, not the primary path.",
+    });
+
+    // Add structural blocker for Track 2 programs
+    blockers.push("⚠️ STRUCTURAL ISSUE DETECTED: Programs below are Track 2 and CANNOT proceed until roof/mold/structural repairs are complete. WAP officially defers homes with active leaks. ESNC cannot be installed in a compromised envelope.");
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // TRACK 2 — ENERGY PROGRAMS
+  // (shown even when structural exists, but with blocker note)
+  // ══════════════════════════════════════════════════════════════════
+
+  // ─── DECISION POINT: HEAR vs HOMES ───────────────
+  // HEAR: Specific appliances. No energy assessment needed. Fast.
+  //       Best path when equipment is broken and needs replacement NOW.
+  //       One appliance per dwelling (one heat pump, one water heater, etc.)
+  //       Supporting upgrades (panel, insulation, wiring) up to lifetime max.
+  // HOMES: Whole-home efficiency. Requires energy assessment. 20% savings threshold.
+  //        Best path when doing multiple upgrades and maximizing total value.
+  //        Cannot be retroactive — work CANNOT start before approval.
+  // Both can be used — same household cannot use BOTH for the SAME upgrade type.
+
+  const hasHEARItem=needsHVAC||needsWaterHeater||needsPanel||needsInsulation;
+  const hearItems=[];
+  const homesItems=[];
+
+  if(needsHVAC){
+    hearItems.push({name:"Heat Pump (Heating & Cooling)",cap:8000,free:Math.round(8000*cov),note:hvacBroken?"BROKEN — HEAR is the fast path, no energy assessment required":"Proactive upgrade — can use HEAR or HOMES"});
+    homesItems.push({name:"HVAC / Heat Pump (HOMES path)",cap:8000,free:Math.round(8000*cov),note:"Bundled with insulation/air sealing for maximum savings"});
+  }
+  if(needsWaterHeater){
+    hearItems.push({name:"Heat Pump Water Heater",cap:1750,free:Math.round(1750*cov),note:"One water heater per dwelling"});
+  }
+  if(needsPanel){
+    hearItems.push({name:"Electrical Panel Upgrade",cap:4000,free:Math.round(4000*cov),note:"Up to lifetime max per household"});
+    hearItems.push({name:"Wiring Upgrade (if needed)",cap:2500,free:Math.round(2500*cov),note:"Up to lifetime max per household"});
+  }
+  if(needsInsulation){
+    hearItems.push({name:"Insulation & Air Sealing",cap:1600,free:Math.round(1600*cov),note:"Up to lifetime max (can be split across multiple projects)"});
+    homesItems.push({name:"Insulation & Air Sealing (HOMES path)",cap:1600,free:Math.round(1600*cov),note:"Must contribute to 20% whole-home savings threshold"});
+  }
+
+  if(tier && ownsHome && hasHEARItem){
+    // HEAR program card
+    const hearTotal=hearItems.reduce((s,i)=>s+i.cap,0);
+    const hearFree=hearItems.reduce((s,i)=>s+i.free,0);
+    if(!structuralBlocking) totalFreeValue+=hearFree;
+
+    programs.push({
+      id:"esnc_hear", track:2,
+      name:"Energy Saver NC — HEAR Program",
+      badge:tier===1?"TIER 1: 100% FREE":"TIER 2: 50% COVERED",
+      badgeColor:tier===1?"#00d68f":"#f6ad55",
+      priorityLabel:structuralBlocking?"TRACK 2 — AFTER STRUCTURAL IS FIXED":`TRACK 2 — ${hvacBroken?"FAST PATH (equipment broken)":"START HERE"}`,
+      when:`Use HEAR when replacing specific equipment — especially if it's broken. ${hvacBroken?"HEAR does NOT require a full home energy assessment, making it faster when equipment needs immediate replacement.":"HEAR is faster than HOMES and works for targeted appliance upgrades."}`,
+      usageLimits:"One heat pump, one water heater, one stove, one dryer per dwelling (lifetime). Panel/wiring/insulation supporting upgrades can be used multiple times up to a lifetime maximum. Program runs until 2031 or funds depleted — first come, first served. CANNOT be used retroactively — do not begin work before approval.",
+      totalCap:fmt(hearTotal),
+      totalFree:fmt(hearFree),
+      coverageLabel:tier===1?"100% of cost covered — $0 out of pocket":"50% of cost covered — remaining can be financed through Duke Improve & Save",
+      covers:hearItems.map(i=>i.name),
+      notCovers:["Repairs to existing equipment (must be replacement)","Retroactive work already completed","Roof, plumbing, structural (use Track 1 programs)"],
+      steps:[
+        {a:"Apply at energync.goeverblue.com",d:"Create account, confirm income eligibility. Upload W-2 or proof of income + mortgage statement to verify ownership."},
+        {a:"Auto-qualify check",d:autoQual?"✅ Enrolled in SNAP/Medicaid/SSI/Section 8/LIEAP/WIC/TANF — no income verification needed. Tier 1 automatic.":"Complete income verification — W-2 or last year's tax return + household documentation."},
+        {a:hvacBroken?"Skip energy assessment — go direct to contractor":"HEAR path: find registered contractor",d:hvacBroken?"For broken/emergency equipment, HEAR does not require a full home energy assessment. Use the ESNC registered contractor finder and proceed directly.":"Go to energysavernc.org → Find a Contractor. Filter by the upgrade type you need."},
+        {a:"Coordinate with Adonai Colon — Leading Energy Solutions",d:"EAC's registered ESNC contractor. Adonai.colon@leadingenergysolutions.com. He handles contractor-side application and paperwork."},
+        {a:"Review and sign the project scope",d:"Nothing starts until you see the final scope and cost breakdown. Program pays contractor directly — you pay nothing (Tier 1) or 50% out-of-pocket (Tier 2)."},
+        {a:"Stack Duke Smart\$aver on top after ESNC approval",d:"Duke rebates are a separate process — HVAC \$1,000, water heater \$800, insulation \$700. File with Duke after ESNC install."},
+      ],
+      contact:"energync.goeverblue.com\n📞 APTIM (ESNC admin): 866-998-8555\n📞 Adonai Colon (EAC contractor): Adonai.colon@leadingenergysolutions.com",
+      warning:structuralBlocking?"⚠️ BLOCKED until structural repairs (Track 1) are completed. Do not begin ESNC application until roof/mold is resolved — work cannot start before approval and cannot be retroactive.":null,
+    });
+
+    // HOMES program card — if doing multiple upgrades
+    if(needsHVAC && needsInsulation){
+      const homesT1Total=16000;
+      const homesFree=Math.round(homesT1Total*cov);
+      programs.push({
+        id:"esnc_homes", track:2,
+        name:"Energy Saver NC — HOMES Program",
+        badge:tier===1?"TIER 1: UP TO \$16K FREE":"TIER 2: UP TO \$8K COVERED",
+        badgeColor:tier===1?"#00d68f":"#f6ad55",
+        priorityLabel:"TRACK 2 — WHOLE-HOME PATH (HIGHER TOTAL VALUE)",
+        when:"Use HOMES instead of (or in addition to) HEAR when doing bundled whole-home upgrades — HVAC + insulation + air sealing together. HOMES unlocks up to \$16,000 vs HEAR's \$14,000, but REQUIRES a free home energy assessment first and a minimum 20% whole-home energy savings threshold. Cannot use HOMES and HEAR for the same upgrade type.",
+        usageLimits:"Up to \$16,000 per household (Tier 1) or 50% up to \$8,000 (Tier 2, 35%+ savings) or \$4,000 (Tier 2, 20-34% savings). CANNOT be retroactive. Work cannot start before approval.",
+        totalCap:fmt(homesT1Total),
+        totalFree:fmt(homesFree),
+        coverageLabel:tier===1?"100% up to \$16,000 for qualifying whole-home efficiency package":tier===2?"50% up to \$8,000 (35%+ savings) or \$4,000 (20–34% savings)":"Not eligible",
+        covers:homesItems.map(i=>i.name).concat(["Air sealing","Duct sealing","Crawl space encapsulation"]),
+        notCovers:["Standalone appliance replacements (use HEAR for those)","Projects that don't meet 20% energy savings threshold","Retroactive projects","Roof, plumbing, structural"],
+        steps:[
+          {a:"Apply at energync.goeverblue.com first",d:"Confirm income eligibility. Upload W-2 + mortgage statement."},
+          {a:"Schedule free home energy assessment",d:"State-assigned certified assessor visits your home. Evaluates what upgrades will achieve 20%+ energy savings. This visit is free and required for HOMES path."},
+          {a:"Review assessor's scope",d:"Assessor recommends the package of upgrades. You approve the scope before work begins."},
+          {a:"Select registered ESNC contractor",d:"Adonai Colon — Leading Energy Solutions · Adonai.colon@leadingenergysolutions.com"},
+          {a:"Program pays contractor",d:"No retroactive work — everything must be approved first. Program pays contractor directly."},
+        ],
+        contact:"energync.goeverblue.com\n📞 APTIM: 866-998-8555",
+        warning:structuralBlocking?"⚠️ BLOCKED — same as HEAR. Structural issues must be resolved before HOMES can proceed.":null,
+      });
+    }
+  }
+
+  // ─── RENTER PATH ──────────────────────────────────
+  if(isRenter && !ownsHome){
+    programs.push({
+      id:"renter", track:2,
+      name:"Renter / Landlord Pathway — ESNC",
+      badge:"LANDLORD IS THE APPLICANT",
+      badgeColor:"#a78bfa",
+      priorityLabel:"TRACK 2 — RENTER-SPECIFIC PATH",
+      when:"Renter qualifies for ESNC upgrades — but the property owner must be the applicant. Renter's income establishes eligibility for the unit. The 2-year rent lock is your leverage with the tenant.",
+      usageLimits:"Same program caps as owner path. Anti-displacement rule: landlord CANNOT raise rent for 2 years after upgrades are completed. This is written into the program agreement.",
+      totalCap:"Same as owner",
+      totalFree:tier===1?"$0 to landlord":"50% to landlord",
+      coverageLabel:"Renter income sets tier. Landlord files the application.",
+      covers:["Same HEAR items as owner path","Free HVAC, water heater, panel, insulation for the unit"],
+      notCovers:["Structural/roof repairs (landlord must handle those separately)"],
+      steps:[
+        {a:"EAC facilitates landlord outreach",d:"Call EAC: 336-995-0521 — we contact the landlord, explain the free upgrade program, and handle all paperwork on their behalf."},
+        {a:"Lead landlord conversation with the 2-year rent lock",d:"'Your tenant stays put, your property gets a free HVAC system, we handle all the paperwork.' The rent lock is a stability feature, not a penalty."},
+        {a:"Landlord creates ESNC account and applies",d:"energync.goeverblue.com — landlord uploads property docs, renter provides income verification."},
+        {a:"WAP alternative for renters",d:"Renters can apply directly to WAP with written landlord permission. Gaston Community Action: 704-861-2283"},
+      ],
+      contact:"EAC handles landlord outreach: 336-995-0521\nenergyync.goeverblue.com\nWAP — Gaston: 704-861-2283",
+      warning:null,
+    });
+  }
+
+  // ─── WAP / HARRP ─────────────────────────────────
+  if(inWAP && (needsHVAC||needsInsulation)){
+    programs.push({
+      id:"wap", track:2,
+      name:"WAP / HARRP — Weatherization Assistance",
+      badge:"BELOW 200% FPL — FREE",
+      badgeColor:"#a78bfa",
+      priorityLabel:tier?"TRACK 2 — LAYER WITH ESNC (fills gaps)":"TRACK 2 — PRIMARY PATH",
+      when:`${tier?"Use WAP to fill gaps that ESNC doesn't cover. WAP and ESNC can run simultaneously — they just cannot cover the SAME upgrade.":"Primary path for families below 200% FPL who don't qualify for ESNC's income tiers."} HARRP is the HVAC-specific sub-program within WAP.`,
+      usageLimits:"One weatherization event per home (historically). Waitlists exist — about 1,600 NC homes served per year statewide. HARRP specifically for HVAC serves elderly and disabled households first. Both programs take applications year-round.",
+      totalCap:"Varies (typically $5,000–$8,000 per home)",
+      totalFree:"100% FREE",
+      coverageLabel:"Below 200% FPL, or SSI/Work First recipients",
+      covers:[
+        needsHVAC&&"HVAC repair/replacement (through HARRP — if ESNC not covering it)",
+        needsInsulation&&"Insulation and air sealing (if ESNC not covering it)",
+        "Carbon monoxide/combustion safety checks",
+        "Smart thermostat",
+        "Duct sealing",
+      ].filter(Boolean),
+      notCovers:["Upgrades already covered by ESNC for the same home","Roof, structural — those trigger deferral","Homes with active roof leaks (officially deferred until repaired)"],
+      steps:[
+        {a:"Apply at Gaston Community Action (Gaston County)",d:"704-861-2283 · 223 N. Morris St., Gastonia, NC 28052 · Applications accepted year-round."},
+        {a:"If Mecklenburg: Crisis Assistance Ministry",d:"704-371-3001 · Charlotte, NC"},
+        {a:"Specify if elderly, disabled, or children in home",d:"WAP and HARRP prioritize these households — stating this speeds up processing."},
+        {a:"Coordinate with ESNC application",d:"Run WAP application simultaneously with ESNC — they can both proceed as long as they cover different upgrades."},
+      ],
+      contact:"Gaston Co: Gaston Community Action · 704-861-2283\n223 N. Morris St., Gastonia, NC 28052\nMecklenburg: Crisis Assistance Ministry · 704-371-3001",
+      warning:structuralBlocking?"⚠️ WAP will officially defer this home until roof/structural issues are resolved. Fix structure first.":"WAP and ESNC cannot fund the same upgrade on the same home — coordinate scopes to avoid overlap.",
+    });
+  }
+
+  // ─── DUKE SMART\$AVER ──────────────────────────────
+  if(isDukeCust && (needsHVAC||needsWaterHeater||needsInsulation)){
+    const dukeItems=[];
+    if(needsHVAC) dukeItems.push({name:"HVAC Rebate",cap:1000});
+    if(needsWaterHeater) dukeItems.push({name:"Water Heater Rebate",cap:800});
+    if(needsInsulation) dukeItems.push({name:"Insulation Rebate",cap:700});
+    const dukeTotal=dukeItems.reduce((s,i)=>s+i.cap,0);
+    if(!structuralBlocking) totalFreeValue+=dukeTotal;
+
+    programs.push({
+      id:"duke_smartsaver", track:2,
+      name:"Duke Energy Smart\$aver",
+      badge:"STACKS — ANY INCOME, ANY CUSTOMER",
+      badgeColor:"#60a5fa",
+      priorityLabel:"TRACK 2 — LAYER ON TOP OF ESNC",
+      when:"Stack this on top of ESNC after ESNC install is confirmed. Available to all Duke Energy customers regardless of income. Rebate comes as a prepaid Mastercard after installation.",
+      usageLimits:"Per-project rebates — not per-household lifetime cap. File after each qualifying install. Contractors must be Duke-vetted (Find It Duke network) to process rebates.",
+      totalCap:fmt(dukeTotal),
+      totalFree:fmt(dukeTotal),
+      coverageLabel:"No income limit — any Duke Energy NC residential customer",
+      covers:dukeItems.map(i=>i.name),
+      notCovers:["Non-Duke energy customers","Structural repairs","Work done by non-Duke-registered contractors"],
+      steps:[
+        {a:"After ESNC approval: go to finditduke.duke-energy.com",d:"Get a referral ID. Duke matches you with a vetted contractor who handles rebate paperwork."},
+        {a:"Or call the Smart Energy Specialist line",d:"📞 866-785-6209 — they walk you through the rebate process and contractor matching."},
+        {a:"Rebate arrives after installation",d:"Prepaid Mastercard sent after install is confirmed. Separate from ESNC — file independently."},
+      ],
+      contact:"finditduke.duke-energy.com\n📞 Duke Smart Energy Specialist: 866-785-6209",
+      warning:null,
+    });
+  }
+
+  // ─── DUKE IMPROVE & SAVE (Tier 2 bridge) ──────────
+  if(isDukeCust && tier===2 && (needsHVAC||needsPanel) && dukeAccountCurrent){
+    programs.push({
+      id:"duke_improve", track:2,
+      name:"Duke Improve & Save (On-Bill Financing)",
+      badge:"TIER 2 BRIDGE — NO CREDIT CHECK",
+      badgeColor:"#fbbf24",
+      priorityLabel:"TRACK 2 — TIER 2 FINANCING BRIDGE",
+      when:"Use this for Tier 2 households where the 50% remaining balance after ESNC coverage is a barrier. The remaining balance is added to the Duke energy bill — no credit check. Monthly payment is structured so it cannot exceed the estimated monthly energy savings.",
+      usageLimits:"Duke residential customers only. Account must be current — no past-due balance. Must have at least 12 months of billing history with Duke. Extended warranty covers equipment for the life of the 10-year term.",
+      totalCap:"Remaining balance after ESNC + Duke rebates",
+      totalFree:"$0 upfront — repaid through bill",
+      coverageLabel:"7.33% APR · 10-year term · No credit check · Payment ≤ monthly energy savings",
+      covers:["HVAC balance after ESNC Tier 2 + Smart\$aver","Panel upgrade balance","Insulation balance"],
+      notCovers:["Tier 1 households (they pay $0 already)","Customers with past-due Duke accounts","Customers with less than 12 months billing history"],
+      steps:[
+        {a:"ESNC Tier 2 covers 50% first",d:"Apply ESNC first. Get the 50% rebate applied. Duke Smart\$aver rebate comes after."},
+        {a:"Remaining balance calculated after both rebates",d:"Duke structures the monthly payment so it is less than or equal to your estimated monthly energy savings."},
+        {a:"Apply at duke-energy.com/home/products/improve-and-save",d:"Or call 800-254-8535 to initiate."},
+        {a:"No credit check — account must simply be current",d:"If account is past-due, resolve that before applying."},
+      ],
+      contact:"duke-energy.com/home/products/improve-and-save\n📞 Duke Energy: 800-254-8535",
+      warning:"Account must be current. No past-due balance. If the homeowner has a past-due balance, address that through LIEAP/CIP/Crisis Assistance first.",
+    });
+  }
+
+  // ─── LIEAP → DUKE CAP (bill relief) ──────────────
+  if(hasHighBill && (inWAP || tier)){
+    programs.push({
+      id:"lieap_cap", track:2,
+      name:"LIEAP → Duke Energy CAP (Bill Credit)",
+      badge:"\$42/MONTH — ONGOING BILL RELIEF",
+      badgeColor:"#34d399",
+      priorityLabel:"TRACK 2 — LAYER ANYTIME",
+      when:"Apply LIEAP every December–March. LIEAP approval automatically triggers Duke CAP enrollment with no separate application. LIEAP receipt also auto-qualifies the household for ESNC Tier 1 — use it as the eligibility anchor if income verification is uncertain.",
+      usageLimits:"LIEAP opens December–March annually. CIP (emergency version) is available year-round for life-threatening utility emergencies. Duke CAP credit lasts 12 months per enrollment cycle.",
+      totalCap:"\$504/year (Duke CAP) + LIEAP direct utility payment",
+      totalFree:"Ongoing — free",
+      coverageLabel:"LIEAP: income-based, Dec–Mar. CIP: emergency, year-round.",
+      covers:["LIEAP: one-time heating bill payment (~\$300–\$500) directly to Duke","Duke CAP: \$42/month bill credit for 12 months after LIEAP approval","CIP: emergency heating/cooling intervention for life-threatening situations"],
+      notCovers:["Non-utility expenses","Structural or energy upgrade costs"],
+      steps:[
+        {a:"Apply LIEAP Dec–Mar at Gaston County DHHS",d:"704-862-7500 · 330 Dr. MLK Jr. Way, Gastonia. Bring income documentation."},
+        {a:"LIEAP approval → Duke CAP auto-enrolls",d:"No separate Duke application. \$42/month credit appears on your next bill."},
+        {a:"If utility emergency NOW: apply CIP immediately",d:"CIP is year-round — same DHHS office. For life-threatening heat/cold situations."},
+        {a:"For one-time bill help outside LIEAP season",d:"Crisis Assistance Ministry: 704-867-8901 · 805 W. Airline Ave · Mon–Thu 9am–2pm"},
+        {a:"Use LIEAP approval as Tier 1 anchor for ESNC",d:"LIEAP receipt = automatic ESNC Tier 1 eligibility. File ESNC same day as LIEAP."},
+      ],
+      contact:"Gaston County DHHS: 704-862-7500\n330 Dr. MLK Jr. Way, Gastonia\nDuke (confirm CAP): 800-254-8535\nCrisis Assistance Ministry: 704-867-8901",
+      warning:null,
+    });
+  }
+
+  // ─── ABOVE INCOME ──────────────────────────────────
+  if(!tier && !inWAP && !hasStructural){
+    programs.push({
+      id:"above_income", track:2,
+      name:"Duke Rebates + Carolina SURE Financing",
+      badge:"ABOVE AMI LIMITS",
+      badgeColor:"#94a3b8",
+      priorityLabel:"TRACK 2 — REBATES ONLY",
+      when:"Household exceeds 150% AMI and 200% FPL thresholds for free programs. Duke Smart\$aver rebates are still available to all customers. Carolina SURE and Duke Improve & Save provide financing with no credit check.",
+      usageLimits:"Duke rebates have no income limit. Carolina SURE is a low-interest loan product — no minimum FICO score required.",
+      totalCap:"Duke rebates: up to \$2,500",
+      totalFree:"Duke rebates only",
+      coverageLabel:`Household income of ${fmt(inc)} exceeds ${fmt(limit150)} (Tier 2 ceiling for ${hhSize}-person household in ${county})`,
+      covers:["Duke Smart\$aver rebates — HVAC \$1,000, water heater \$800, insulation \$700","Carolina SURE loan — HVAC, roof, solar, insulation, no credit score required","Duke Improve & Save on-bill financing"],
+      notCovers:["ESNC Tier 1 or Tier 2 — income is above the threshold","WAP — income is above 200% FPL"],
+      steps:[
+        {a:"Duke Smart\$aver — still available",d:"finditduke.duke-energy.com · 866-785-6209 · Rebates for any Duke customer regardless of income."},
+        {a:"Carolina SURE loan",d:"cefcarolinas.org · Clean Energy Fund of the Carolinas · No credit score required. Covers HVAC, heat pumps, roof repair, insulation."},
+        {a:"Duke Improve & Save on-bill financing",d:"duke-energy.com/home/products/improve-and-save · 7.33% APR · No credit check · Account must be current."},
+      ],
+      contact:"Duke: 866-785-6209 · finditduke.duke-energy.com\nCarolina SURE: cefcarolinas.org\nDuke Improve & Save: 800-254-8535",
+      warning:null,
+    });
+  }
+
+  // Sort: Track 1 first, then Track 2; within track maintain insertion order
+  programs.sort((a,b)=>a.track-b.track);
+
+  return{tier,limit80,limit150,limit200fpl:limit200fpl,limit50,programs,totalFreeValue,inWAP,inURP,structuralBlocking,blockers};
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CONTACT + ORG + PROBLEM DATA (from previous build — full data)
+// ═══════════════════════════════════════════════════════════════════
+const CONTACTS_INIT=[
+  {id:"c1",cat:"Energy Programs",name:"APTIM — Energy Saver NC Admin",contact:"866-998-8555",address:"energysavernc.org · energync.goeverblue.com",role:"Program administrator for HEAR/HOMES. Call for contractor issues, application status, program questions. This is the main ESNC helpline.",coverageNote:"Statewide"},
+  {id:"c2",cat:"Energy Programs",name:"Duke Energy Smart\$aver",contact:"866-785-6209",address:"finditduke.duke-energy.com",role:"Smart Energy Specialist line. Call to get referral ID and connect homeowner with vetted contractor for rebates up to \$2,500.",coverageNote:"All Duke NC customers"},
+  {id:"c3",cat:"Energy Programs",name:"Duke Energy Customer Service / CAP / Improve & Save",contact:"800-254-8535",address:"duke-energy.com",role:"Confirm CAP enrollment after LIEAP approval. Also Improve & Save on-bill financing. General Duke account questions.",coverageNote:"All Duke NC customers"},
+  {id:"c4",cat:"Energy Programs",name:"Leading Energy Solutions — Adonai Colon",contact:"Adonai.colon@leadingenergysolutions.com",address:"EAC Registered Contractor Partner",role:"EAC's registered ESNC contractor. All ESNC installs, scopes, and contractor-side applications route through Adonai. He handles Duke rebate paperwork as well.",coverageNote:"Gaston + Mecklenburg"},
+  {id:"c5",cat:"Energy Programs",name:"Gaston Community Action — WAP",contact:"704-861-2283",address:"223 N. Morris St., Gastonia, NC 28052",role:"Weatherization Assistance Program (WAP) intake and application. Serves Gaston County residents. Specializes in HVAC and insulation support for below-200% FPL households.",coverageNote:"Gaston County"},
+  {id:"c6",cat:"Energy Programs",name:"Crisis Assistance Ministry — Mecklenburg WAP",contact:"704-371-3001",address:"Charlotte, NC",role:"Weatherization Assistance Program administrator for Mecklenburg County. Call for WAP application and intake.",coverageNote:"Mecklenburg County"},
+  {id:"c7",cat:"Structural/Roof",name:"NC HFA Urgent Repair Program (URP)",contact:"704-866-6753",address:"128 W. Main Ave, Gastonia, NC 28052\nGaston County Housing Rehab",role:"URP intake and forgiven deferred loans. Covers roof, mold, lead, plumbing — but only for households below 50% AMI WITH special needs (age 62+, disability, veteran, child under 6).",coverageNote:"Gaston County"},
+  {id:"c8",cat:"Structural/Roof",name:"City of Gastonia CDBG Program — Kenny Gehrig",contact:"704-866-6753",address:"150 S. York St, Gastonia, NC 28053",role:"HUD CDBG-funded home repair grants up to \$25,000. Broader eligibility and scope than URP — available to all low-income homeowners within city limits. Grants for roof, electrical, plumbing, HVAC, structural.",coverageNote:"Gastonia city limits"},
+  {id:"c9",cat:"Structural/Roof",name:"USDA Section 504 Home Repair — NC Rural Development",contact:"919-873-2000",address:"rd.usda.gov",role:"Home repair grants (\$10K) and 1% loans (\$40K) for rural homeowners age 62+ with health/safety hazards. Requires rural property verification first.",coverageNote:"USDA-eligible rural areas statewide"},
+  {id:"c10",cat:"Structural/Roof",name:"Habitat Charlotte Region — Critical Home Repair",contact:"habitatcltregion.org/get-support/critical-home-repair",address:"habtatcltregion.org",role:"Free home repair for qualifying homeowners — 12–14 month wait. Covers roof, structural, accessibility. Must own home 5+ years, current on taxes, no foreclosure risk.",coverageNote:"Charlotte region including Gaston and Mecklenburg"},
+  {id:"c11",cat:"Bill Relief",name:"Gaston County DHHS — LIEAP / CIP",contact:"704-862-7500",address:"330 Dr. MLK Jr. Way, Gastonia, NC 28054",role:"Low-Income Energy Assistance Program (LIEAP, Dec–Mar) and Crisis Intervention Program (CIP, year-round). LIEAP approval auto-enrolls in Duke CAP. LIEAP receipt also triggers ESNC Tier 1 auto-qualification.",coverageNote:"Gaston County"},
+  {id:"c12",cat:"Bill Relief",name:"Crisis Assistance Ministry — General Bill Help",contact:"704-867-8901",address:"805 W. Airline Ave, Gastonia, NC 28052\nMon–Thu 9am–2pm",role:"One-time bill payment assistance outside LIEAP season. Emergency utility support. No income requirement for crisis situations.",coverageNote:"Gaston + Mecklenburg"},
+];
+
+const PROBLEMS=[
+  {id:"p1",icon:"🔥",label:"'I'm a renter — I can't apply for these programs'",urgency:"HIGH",summary:"Renters are eligible — but the landlord must be the applicant. EAC helps facilitate this conversation and handles paperwork.",steps:[{a:"Call EAC directly",d:"336-995-0521 · EAC will call the landlord, explain the free upgrade program, and coordinate all applications."},{a:"Lead with the 2-year rent lock",d:"Landlord's perspective: your tenant stays in the unit (good for stability and income), the property gets a free HVAC or insulation, EAC handles all paperwork. The 2-year rent lock is a program requirement, not a penalty."},{a:"WAP alternative",d:"Renters can also apply directly to Gaston Community Action (704-861-2283) WAP with written landlord permission. No landlord application needed for WAP."}],contacts:["c1","c5"],callScript:"Hi, I'm a renter and I found out there are free energy efficiency programs available. My landlord isn't aware, and I'm not sure how to bring this up. Can EAC help us coordinate the application? The program is totally free for the landlord, and I've heard it includes a 2-year rent lock. How does that work?"},
+  {id:"p2",icon:"🏠",label:"'We're past due on our Duke bill — can we still apply?'",urgency:"CRITICAL",summary:"Past-due Duke accounts block ESNC Tier 2 and on-bill financing. LIEAP → Duke CAP is the priority path to resolve arrears.",steps:[{a:"Apply LIEAP (Dec–Mar only)",d:"Gaston County DHHS: 704-862-7500. LIEAP pays \$300–\$500 directly to Duke to clear arrears. LIEAP approval also triggers auto-enrollment in Duke CAP (\$42/month credit for 12 months)."},{a:"For emergencies outside LIEAP season",d:"Crisis Assistance Ministry: 704-867-8901 · 805 W. Airline Ave · Mon–Thu 9am–2pm. One-time bill payment assistance."},{a:"After arrears cleared, reapply ESNC",d:"Once account is current, Tier 2 households can apply ESNC. Duke Improve & Save financing also opens up. LIEAP receipt = Tier 1 auto-qualification for ESNC if income verification is weak."}],contacts:["c3","c11","c12"],callScript:"We're behind on our Duke bill by a few months. I know we might not qualify for some programs because of that, but I've heard about LIEAP that can actually pay down the balance. Is that right? And would that help us get approved for energy efficiency help after?"},
+  {id:"p3",icon:"🏚️",label:"'Our roof is leaking and the HVAC is broken. What's the right order?'",urgency:"CRITICAL",summary:"Structure first, energy second. Active roof leaks and mold will trigger WAP deferral and block ESNC. Fix Track 1 (roof/structural) before applying for Track 2 (HVAC/insulation).",steps:[{a:"TRACK 1 FIRST: Roof leak",d:"If you're below 50% AMI with special needs (age 62+, disabled, veteran, child under 6): URP. Otherwise: Gastonia CDBG (city limits) or Gaston County Rehab. Get roof fixed and deferral cleared before proceeding."},{a:"Document the roof hazard NOW",d:"Take dated photos of leak, water damage, mold. All programs require this. It speeds up the process."},{a:"Only AFTER roof is fixed",d:"Then apply for ESNC HEAR (broken HVAC). If roof leak is still active, WAP will officially defer the entire home and ESNC won't start work."},{a:"Stack programs",d:"ESNC HEAR (for HVAC) + WAP (for insulation) + Duke Smart\$aver (rebates) can all run once roof is cleared."}],contacts:["c7","c8","c1","c5"],callScript:"We have a roof leak that's been there for months and now our HVAC just died. I'm not sure if we should apply for the HVAC program right now or if we should fix the roof first. What's the right move? Are we locked out of programs because of the leak?"},
+  {id:"p4",icon:"💰",label:"'We qualify for ESNC Tier 2 — what about the 50% we have to pay?'",urgency:"HIGH",summary:"Tier 2 still covers 50% FREE. The remaining 50% can be financed through Duke Improve & Save with zero credit check if your Duke account is current.",steps:[{a:"Get 50% covered by ESNC",d:"Apply ESNC Tier 2 first. ESNC covers 50% of HVAC, water heater, insulation, panel upgrades."},{a:"Stack Duke Smart\$aver rebates",d:"After ESNC install, file Duke rebates separately: HVAC \$1,000, water heater \$800, insulation \$700. These further reduce what you owe."},{a:"Finance the balance through Duke Improve & Save",d:"For remaining balance: duke-energy.com/home/products/improve-and-save · 7.33% APR · 10-year term · No credit score required. Monthly payment is structured to NOT exceed your estimated monthly energy savings."},{a:"Duke account must be current",d:"No past-due balance. If you're behind, use LIEAP first (Dec–Mar) to get current, then apply Improve & Save."}],contacts:["c3","c2"],callScript:"We got approved for ESNC but at Tier 2 — that's 50% coverage. We don't have \$4,000 lying around for the HVAC even with the rebate. Are we locked out or are there payment plans? Is there financing that doesn't require a credit check?"},
+  {id:"p5",icon:"⚡",label:"'When should I use HEAR vs HOMES?'",urgency:"MEDIUM",summary:"HEAR is faster and simpler — one appliance at a time, no energy assessment. HOMES is bigger money but requires an assessment and 20% savings threshold.",steps:[{a:"HEAR if equipment is broken NOW",d:"Your HVAC or water heater died. You need it replaced immediately. HEAR: no energy assessment, fast track, one appliance per dwelling (lifetime). Max value \\$14,000 at Tier 1."},{a:"HEAR if you're doing single upgrades",d:"Just replacing the HVAC OR just doing insulation. No assessment required. Contractor is found fast."},{a:"HOMES if doing multiple upgrades together",d:"HVAC + insulation + air sealing as one bundled project. HOMES unlocks \$16,000 (Tier 1) vs HEAR's \$14,000. But you MUST get a free home energy assessment first and hit 20% whole-home savings."},{a:"Cannot use HEAR + HOMES for the same upgrade",d:"Example: don't use ESNC HEAR for HVAC and ESNC HOMES for insulation on same home. Pick one pathway."}],contacts:["c1"],callScript:"I'm trying to figure out if I should do HEAR or HOMES. My HVAC is broken, but I also need insulation work. Would it be faster to just do the HVAC through HEAR and do the insulation later, or should I wait and do both through HOMES?"},
+  {id:"p6",icon:"🌾",label:"'We're rural and over 62. What's the USDA Section 504 path?'",urgency:"HIGH",summary:"USDA Section 504 grants \$10K (no repay) + loans \$40K (1% fixed). For rural, age 62+, below 50% AMI with health/safety hazard. Layer it on top of URP.",steps:[{a:"Verify rural eligibility FIRST",d:"rd.usda.gov/eligibility — enter your address. This is a hard requirement. If you're outside a USDA-designated rural area, you don't qualify."},{a:"Document health/safety hazards",d:"Roof leak, mold, failing systems, electrical hazards. Grants are specifically for hazard removal. Photos required."},{a:"Contact USDA NC Rural Development",d:"919-873-2000 · rd.usda.gov · Application takes 60–90 days."},{a:"Layer with URP if applicable",d:"If you also qualify for URP (below 50% AMI + special needs), apply both simultaneously. Confirm with Gaston County Housing Rehab that you're stacking different items under each program."}],contacts:["c9","c7"],callScript:"We're a rural home, I'm over 62, and we have a bad roof leak and some mold. I've heard about USDA home repair grants but I'm not sure if we qualify or how it works with other programs like URP. Can you walk me through what we need to do first?"},
+  {id:"p7",icon:"💡",label:"'We're between ESNC tiers. How do we auto-qualify for Tier 1?'",urgency:"MEDIUM",summary:"LIEAP approval auto-qualifies you for ESNC Tier 1 with zero income re-verification. Apply LIEAP Dec–Mar, use the approval letter for ESNC Tier 1.",steps:[{a:"Apply LIEAP (Dec–Mar only)",d:"Gaston County DHHS: 704-862-7500 · 330 Dr. MLK Jr. Way, Gastonia. One-time heating bill payment \$300–\$500 directly to Duke. Approval also triggers Duke CAP (\$42/month credit)."},{a:"Get LIEAP approval letter",d:"Once LIEAP is approved, you'll get a letter or confirmation. This letter = ESNC Tier 1 auto-qualification, no more income verification."},{a:"Apply ESNC same day as LIEAP approval",d:"Go to energync.goeverblue.com, upload LIEAP approval letter as proof of income. You're Tier 1 automatically — 100% free HVAC, water heater, insulation."},{a:"Use this path if income verification is messy",d:"Self-employed, gig work, cash jobs, irregular W-2s? LIEAP approval letter bypasses all that for ESNC Tier 1 qualification."}],contacts:["c11","c1"],callScript:"We don't qualify for Tier 1 automatically, but we're close. I've heard that if we get approved for LIEAP, it somehow lets us skip income verification for ESNC and go straight to Tier 1. Is that really how it works? And when should we apply?"},
+];
+
+const STATUS_OPTIONS=[
+  {label:"Cold",val:"cold",color:"#64748b",bg:"rgba(100,116,139,0.1)"},
+  {label:"Email sent",val:"email",color:"#f59e0b",bg:"rgba(245,158,11,0.1)"},
+  {label:"Contacted",val:"contacted",color:"#60a5fa",bg:"rgba(96,165,250,0.1)"},
+  {label:"Meeting done",val:"meeting",color:"#00d68f",bg:"rgba(0,214,143,0.1)"},
+];
+
+function statusFor(val){
+  const m={cold:{label:"COLD",color:"#64748b"},email:{label:"EMAIL SENT",color:"#f59e0b"},contacted:{label:"CONTACTED",color:"#60a5fa"},meeting:{label:"MEETING DONE",color:"#00d68f"}};
+  return m[val]||m.cold;
+}
+
+const ORG_INTEL=[
+  {id:"o1",name:"Habitat for Humanity Charlotte Region",person:"[Key Contact]",type:"Faith-Based Non-Profit",title:"Development Director",status:"MEETING DONE",mission:"Build and repair homes for low-income families. Operates as a non-profit with volunteer labor model.",theirClient:"Families below 80% AMI, 5+ year homeowner stability required.",yourAngle:"Structural repairs (roof, plumbing) that Habitat can fund free. Habitat defers to URP for households that qualify, but offers parallel pathway for those that don't. 12–14 month wait but zero cost.",whatTheyGetFromYou:"EAC refers structural cases to Habitat. Habitat provides free repairs, EAC handles follow-up ESNC/WAP applications after roof is clear. Mutually reinforcing.",leadWith:"'We have clients with roof leaks and structural issues. Many don't qualify for URP because they don't have special needs, but they do qualify for your program. When can we bundle intakes?'",dontSay:"'Your wait is too long.' (It's a free program; wait is acceptable for the value.)","nextStep":"Quarterly intake coordination meeting. Habitat provides EAC with approval timelines. EAC sends referrals when roof/structural is the primary blocker."},
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// STYLES
+// ═══════════════════════════════════════════════════════════════════
+const C={bg:"#0f172a",card:"#1e293b",border:"#334155",muted:"#94a3b8",accent:"#60a5fa",purple:"#a78bfa",red:"#f87171",yellow:"#fbbf24",green:"#00d68f"};
+const hr=c=>{const m={[C.accent]:"96,165,250",[C.purple]:"167,139,250",[C.red]:"248,113,113",[C.yellow]:"251,191,36",[C.green]:"0,214,143"};return m[c]||"96,165,250";};
+
+const S={
+  app:{background:C.bg,color:"#f1f5f9",minHeight:"100vh",paddingBottom:80,fontFamily:"system-ui, -apple-system, sans-serif",fontSize:14,lineHeight:1.5},
+  header:{background:"linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(167,139,250,0.08) 100%)",borderBottom:`1px solid ${C.border}`,padding:"18px 16px",position:"sticky",top:0,zIndex:10,backdropFilter:"blur(10px)"},
+  hdTag:{fontSize:10,fontWeight:800,letterSpacing:"0.12em",textTransform:"uppercase",color:C.accent,marginBottom:4},
+  hdTitle:{fontSize:24,fontWeight:800,color:"#f1f5f9"},
+  sec:{padding:"14px",background:C.card,borderRadius:12,marginBottom:8,marginLeft:0,marginRight:0},
+  secLabel:{fontSize:11,fontWeight:800,letterSpacing:"0.1em",textTransform:"uppercase",color:C.accent,marginBottom:12,paddingLeft:2},
+  row2:{display:"flex",gap:10,marginBottom:10},
+  fld:{flex:1},
+  lbl:{display:"block",fontSize:10,fontWeight:700,color:C.accent,marginBottom:6,letterSpacing:"0.06em",textTransform:"uppercase"},
+  inp:{width:"100%",padding:"9px 10px",background:"rgba(30,41,59,0.5)",border:`1px solid ${C.border}`,borderRadius:6,color:"#f1f5f9",fontSize:13,fontFamily:"inherit"},
+  btn:{width:"100%",padding:"12px",background:C.accent,color:"#000",border:"none",borderRadius:8,fontWeight:700,fontSize:13,cursor:"pointer",transition:"all 0.2s"},
+  chkGrid:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8},
+  chk:(checked)=>({padding:"8px 10px",background:checked?"rgba(0,214,143,0.08)":"rgba(96,165,250,0.03)",border:`1px solid ${checked?"rgba(0,214,143,0.25)":C.border}`,borderRadius:6,display:"flex",alignItems:"center",gap:8,cursor:"pointer",transition:"all 0.15s"}),
+  chkBox:(checked)=>({width:18,height:18,border:`2px solid ${checked?C.green:C.muted}`,borderRadius:4,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,color:checked?C.green:C.muted,fontWeight:700}),
+  chkLbl:{fontSize:12,color:"#f1f5f9",fontWeight:500,cursor:"pointer"},
+  card:(c)=>({background:C.card,border:`1px solid rgba(${hr(c)},0.2)`,borderRadius:10,marginBottom:12,overflow:"hidden"}),
+  cardHead:(c)=>({background:`rgba(${hr(c)},0.08)`,borderBottom:`1px solid rgba(${hr(c)},0.15)`,padding:"12px 14px",display:"flex",gap:10,alignItems:"flex-start"}),
+  cardName:{fontSize:13,fontWeight:800,color:"#f1f5f9",lineHeight:1.2},
+  cardBadge:(c)=>({fontSize:9,fontWeight:700,color:c,letterSpacing:"0.08em",textTransform:"uppercase",marginTop:2}),
+  cardPrio:(c)=>({fontSize:10,color:c,fontWeight:600,marginTop:4,letterSpacing:"0.05em"}),
+  cardBody:{padding:"12px 14px"},
+  subLabel:{fontSize:10,fontWeight:800,color:C.accent,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:7,marginTop:11},
+  vrow:{display:"flex",gap:10,marginBottom:10},
+  vbox:(c)=>({flex:1,background:`rgba(${hr(c)},0.08)`,border:`1px solid rgba(${hr(c)},0.18)`,borderRadius:8,padding:"9px 11px"}),
+  vboxL:{fontSize:9,fontWeight:700,color:C.muted,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:3},
+  vboxV:(c)=>({fontSize:14,fontWeight:800,color:c}),
+  stepItem:{display:"flex",gap:8,padding:"7px 0",borderBottom:`1px solid rgba(100,116,139,0.07)`,flexDirection:"column"},
+  stepA:{fontSize:12,fontWeight:700,color:"#f1f5f9"},
+  stepD:{fontSize:11,color:"#94a3b8",lineHeight:1.5,marginTop:2},
+  contactBox:{background:"rgba(18,28,52,0.8)",border:`1px solid ${C.border}`,borderRadius:8,padding:"9px 12px",fontSize:11,color:"#94a3b8",whiteSpace:"pre-line",lineHeight:1.7,marginBottom:8},
+  when:{background:"rgba(59,130,246,0.05)",border:`1px solid rgba(96,165,250,0.15)`,borderRadius:8,padding:"9px 12px",fontSize:12,color:"#93c5fd",lineHeight:1.6,marginBottom:10},
+  noteWarn:{background:"rgba(248,113,113,0.08)",border:"1px solid rgba(248,113,113,0.25)",borderRadius:8,padding:"9px 12px",fontSize:12,color:C.red,lineHeight:1.55,marginBottom:8},
+  noteInfo:c=>({background:`rgba(${hr(c)},0.07)`,border:`1px solid rgba(${hr(c)},0.2)`,borderRadius:8,padding:"8px 12px",fontSize:11,color:c,lineHeight:1.5,marginBottom:8}),
+  pill:c=>({display:"inline-block",padding:"2px 8px",borderRadius:12,fontSize:9,fontWeight:700,letterSpacing:"0.08em",background:`rgba(${hr(c)},0.1)`,color:c,border:`1px solid rgba(${hr(c)},0.25)`,marginRight:4,marginBottom:4}),
+  summaryBox:{margin:"16px 14px 0",background:"rgba(0,214,143,0.05)",border:"1px solid rgba(0,214,143,0.18)",borderRadius:12,padding:14},
+  summaryTitle:{fontSize:10,fontWeight:700,letterSpacing:"0.12em",textTransform:"uppercase",color:C.green,marginBottom:10},
+  sRow:{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"5px 0",borderBottom:`1px solid rgba(100,116,139,0.08)`},
+  sKey:{fontSize:12,color:C.muted},
+  sVal:{fontSize:13,fontWeight:700,color:"#f1f5f9"},
+  tierPill:t=>({display:"inline-block",padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:700,letterSpacing:"0.06em",background:t===1?"rgba(0,214,143,0.1)":t===2?"rgba(246,173,85,0.1)":"rgba(148,163,184,0.1)",color:t===1?C.green:t===2?"#f6ad55":C.muted,border:`1px solid ${t===1?"rgba(0,214,143,0.22)":t===2?"rgba(246,173,85,0.22)":"rgba(148,163,184,0.2)"}`}),
+  blockAlert:{margin:"14px 14px 0",background:"rgba(248,113,113,0.08)",border:"1px solid rgba(248,113,113,0.3)",borderRadius:10,padding:"12px 14px",fontSize:12,color:C.red,lineHeight:1.6},
+  resetBtn:{display:"block",margin:"18px auto 0",padding:"9px 24px",background:"transparent",border:`1px solid ${C.border}`,borderRadius:8,color:C.muted,fontSize:12,cursor:"pointer"},
+  tabBar:{position:"fixed",bottom:0,left:0,right:0,background:`${C.bg}dd`,borderTop:`1px solid ${C.border}`,backdropFilter:"blur(10px)",display:"flex",justifyContent:"space-around",paddingBottom:"max(0px, env(safe-area-inset-bottom))"},
+  tab:(active)=>({flex:1,padding:"12px 8px",background:"none",border:"none",color:active?C.accent:C.muted,fontSize:11,fontWeight:active?700:600,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:4,transition:"color 0.2s",borderTop:active?`2px solid ${C.accent}`:"2px solid transparent"}),
+};
+
+function Check({checked,onChange,label}){
+  return <div style={S.chk(checked)} onClick={()=>onChange(!checked)}><div style={S.chkBox(checked)}>{checked?"✓":""}</div><span style={S.chkLbl}>{label}</span></div>;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB 1 — PROGRAM ENGINE
+// ═══════════════════════════════════════════════════════════════════
+function ProgramEngine(){
+  const[county,setCounty]=useState("Gaston");
+  const[hhSize,setHhSize]=useState(3);
+  const[income,setIncome]=useState("");
+  const[isDukeCust,setIsDukeCust]=useState(true);
+  const[ownsHome,setOwnsHome]=useState(true);
+  const[isRenter,setIsRenter]=useState(false);
+  const[needsHVAC,setNeedsHVAC]=useState(false);
+  const[hvacBroken,setHvacBroken]=useState(false);
+  const[needsWaterHeater,setNeedsWaterHeater]=useState(false);
+  const[needsPanel,setNeedsPanel]=useState(false);
+  const[needsInsulation,setNeedsInsulation]=useState(false);
+  const[needsRoof,setNeedsRoof]=useState(false);
+  const[needsPlumbing,setNeedsPlumbing]=useState(false);
+  const[hasMoldLead,setHasMoldLead]=useState(false);
+  const[autoQual,setAutoQual]=useState(false);
+  const[age62plus,setAge62plus]=useState(false);
+  const[isDisabled,setIsDisabled]=useState(false);
+  const[hasVeteran,setHasVeteran]=useState(false);
+  const[hasChild6,setHasChild6]=useState(false);
+  const[hasHighBill,setHasHighBill]=useState(false);
+  const[isRuralUSDA,setIsRuralUSDA]=useState(false);
+  const[lieapApproved,setLieapApproved]=useState(false);
+  const[dukeAccountCurrent,setDukeAccountCurrent]=useState(true);
+  const[result,setResult]=useState(null);
+  const[expanded,setExpanded]=useState({});
+
+  function calc(){
+    const r=computePlan({county,hhSize:Number(hhSize),income,isDukeCust,ownsHome,isRenter,needsHVAC,hvacBroken,needsWaterHeater,needsPanel,needsInsulation,needsRoof,needsPlumbing,hasMoldLead,autoQual,age62plus,isDisabled,hasVeteran,hasChild6,hasHighBill,isRuralUSDA,lieapApproved,dukeAccountCurrent});
+    setResult(r);
+    setExpanded({});
+  }
+
+  function toggle(id){setExpanded(e=>({...e,[id]:!e[id]}))}
+
+  if(result) return(
+    <div>
+      <div style={S.summaryBox}>
+        <div style={S.summaryTitle}>📊 {county} County · {hhSize}-person household</div>
+        <div style={S.sRow}><span style={S.sKey}>Eligibility Tier</span><span style={S.tierPill(result.tier)}>{result.tier===1?"TIER 1 — 100% FREE":result.tier===2?"TIER 2 — 50% COVERED":"ABOVE LIMITS"}</span></div>
+        {result.tier&&<><div style={S.sRow}><span style={S.sKey}>80% AMI (Tier 1 ceiling)</span><span style={S.sVal}>{fmt(result.limit80)}</span></div><div style={S.sRow}><span style={S.sKey}>150% AMI (Tier 2 ceiling)</span><span style={S.sVal}>{fmt(result.limit150)}</span></div><div style={S.sRow}><span style={S.sKey}>50% AMI (URP ceiling)</span><span style={S.sVal}>{fmt(result.limit50)}</span></div></>}
+        <div style={S.sRow}><span style={S.sKey}>WAP Eligible (200% FPL)</span><span style={{...S.sVal,color:result.inWAP?C.green:C.red}}>{result.inWAP?"YES":"NO"}</span></div>
+        <div style={S.sRow}><span style={S.sKey}>URP Eligible</span><span style={{...S.sVal,color:result.inURP?C.green:C.red}}>{result.inURP?"YES":"NO — need 50% AMI + special needs"}</span></div>
+        <div style={{...S.sRow,borderBottom:"none"}}><span style={S.sKey}>Est. Free Value</span><span style={{...S.sVal,color:C.green,fontSize:15}}>{fmt(result.totalFreeValue)}+</span></div>
+      </div>
+
+      {result.structuralBlocking&&<div style={S.blockAlert}>⛔ STRUCTURAL ISSUE DETECTED — Track 1 programs listed below must be resolved before Track 2 energy programs can proceed. WAP officially defers homes with active leaks. ESNC work cannot start before approval and cannot be applied retroactively.</div>}
+
+      {result.programs.map((p,i)=>{
+        const open=expanded[p.id];
+        const trackColor=p.track===1?C.red:p.badgeColor;
+        return(
+          <div key={p.id} style={S.card(p.badgeColor)}>
+            <div style={S.cardHead(p.badgeColor)}>
+              <div style={{width:26,height:26,borderRadius:"50%",background:p.badgeColor,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:900,color:"#060b18",flexShrink:0,marginTop:1}}>{i+1}</div>
+              <div style={{flex:1}}>
+                <div style={S.cardName}>{p.name}</div>
+                <div style={S.cardBadge(p.badgeColor)}>{p.badge}</div>
+                <div style={S.cardPrio(p.track===1?"#f87171":"#64748b")}>{p.priorityLabel}</div>
+              </div>
+              <button onClick={()=>toggle(p.id)} style={{background:"none",border:"none",color:C.muted,fontSize:14,cursor:"pointer",padding:"0 0 0 8px",flexShrink:0}}>{open?"▲":"▼"}</button>
+            </div>
+
+            {/* Always-visible value strip */}
+            <div style={{padding:"10px 14px 0"}}>
+              <div style={S.vrow}>
+                <div style={S.vbox(p.badgeColor)}><div style={S.vboxL}>Max Value</div><div style={S.vboxV(p.badgeColor)}>{p.totalCap}</div></div>
+                <div style={S.vbox(C.green)}><div style={S.vboxL}>Your Cost</div><div style={S.vboxV(C.green)}>{p.totalFree}</div></div>
+              </div>
+              {p.warning&&<div style={S.noteWarn}>⚠️ {p.warning}</div>}
+            </div>
+
+            {open&&(
+              <div style={S.cardBody}>
+                {/* When to use */}
+                <div style={S.subLabel}>When to Use</div>
+                <div style={S.when}>{p.when}</div>
+
+                {/* Usage limits */}
+                <div style={S.subLabel}>Usage Limits</div>
+                <div style={S.noteInfo(C.yellow)}>{p.usageLimits}</div>
+
+                {/* Covers / doesn't cover */}
+                {p.covers&&p.covers.length>0&&<><div style={S.subLabel}>Covers</div><div style={{marginBottom:10}}>{p.covers.map((c,j)=><span key={j} style={S.pill(C.green)}>{c}</span>)}</div></>}
+                {p.notCovers&&p.notCovers.length>0&&<><div style={S.subLabel}>Does NOT Cover</div><div style={{marginBottom:10}}>{p.notCovers.map((c,j)=><span key={j} style={S.pill(C.red)}>{c}</span>)}</div></>}
+
+                {/* Steps */}
+                <div style={S.subLabel}>Action Steps</div>
+                <ul style={{listStyle:"none",margin:"0 0 10px",padding:0}}>
+                  {p.steps.map((s,j)=>(
+                    <li key={j} style={S.stepItem}>
+                      <div style={{display:"flex",gap:8,alignItems:"flex-start"}}>
+                        <span style={{flexShrink:0,fontSize:10,fontWeight:700,color:p.badgeColor,paddingTop:1,minWidth:18}}>{j+1}.</span>
+                        <span style={S.stepA}>{s.a}</span>
+                      </div>
+                      <div style={{...S.stepD,marginLeft:26}}>{s.d}</div>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Contact */}
+                <div style={S.subLabel}>Contacts</div>
+                <div style={S.contactBox}>{p.contact}</div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <button style={S.resetBtn} onClick={()=>setResult(null)}>← New Assessment</button>
+    </div>
+  );
+
+  return(
+    <div>
+      <div style={S.sec}>
+        <div style={S.secLabel}>Household Basics</div>
+        <div style={S.row2}>
+          <div style={S.fld}><label style={S.lbl}>COUNTY</label><select style={S.inp} value={county} onChange={e=>setCounty(e.target.value)}>{COUNTIES.map(c=><option key={c}>{c}</option>)}</select></div>
+          <div style={S.fld}><label style={S.lbl}>HOUSEHOLD SIZE</label><select style={S.inp} value={hhSize} onChange={e=>setHhSize(e.target.value)}>{[1,2,3,4,5,6,7,8].map(n=><option key={n}>{n}</option>)}</select></div>
+        </div>
+        <div style={S.fld}><label style={S.lbl}>ANNUAL HOUSEHOLD INCOME</label><input style={S.inp} type="number" placeholder="e.g. 48000" value={income} onChange={e=>setIncome(e.target.value)}/></div>
+      </div>
+
+      <div style={{...S.sec,marginTop:16}}>
+        <div style={S.secLabel}>Situation Flags</div>
+        <div style={S.chkGrid}>
+          <Check checked={isDukeCust} onChange={setIsDukeCust} label="Duke Energy customer"/>
+          <Check checked={ownsHome} onChange={v=>{setOwnsHome(v);if(v)setIsRenter(false);}} label="Homeowner"/>
+          <Check checked={isRenter} onChange={v=>{setIsRenter(v);if(v)setOwnsHome(false);}} label="Renter"/>
+          <Check checked={autoQual} onChange={setAutoQual} label="SNAP/Medicaid/SSI/Section 8/LIEAP/WIC"/>
+          <Check checked={lieapApproved} onChange={setLieapApproved} label="LIEAP approved this year"/>
+          <Check checked={age62plus} onChange={setAge62plus} label="Age 62+ in household"/>
+          <Check checked={isDisabled} onChange={setIsDisabled} label="Disability in household"/>
+          <Check checked={hasVeteran} onChange={setHasVeteran} label="Veteran in household"/>
+          <Check checked={hasChild6} onChange={setHasChild6} label="Child under 6 in home"/>
+          <Check checked={hasHighBill} onChange={setHasHighBill} label="High utility bills"/>
+          <Check checked={isRuralUSDA} onChange={setIsRuralUSDA} label="Rural property (USDA)"/>
+          <Check checked={dukeAccountCurrent} onChange={setDukeAccountCurrent} label="Duke account is current (no past-due)"/>
+        </div>
+      </div>
+
+      <div style={{...S.sec,marginTop:16}}>
+        <div style={S.secLabel}>What Does the Home Need?</div>
+        <div style={S.chkGrid}>
+          <Check checked={needsHVAC} onChange={setNeedsHVAC} label="HVAC / Heat pump"/>
+          <Check checked={hvacBroken} onChange={setHvacBroken} label="HVAC is broken NOW"/>
+          <Check checked={needsWaterHeater} onChange={setNeedsWaterHeater} label="Water heater"/>
+          <Check checked={needsPanel} onChange={setNeedsPanel} label="Electrical panel"/>
+          <Check checked={needsInsulation} onChange={setNeedsInsulation} label="Insulation / air sealing"/>
+          <Check checked={needsRoof} onChange={setNeedsRoof} label="Roof repair / active leak"/>
+          <Check checked={needsPlumbing} onChange={setNeedsPlumbing} label="Plumbing issues"/>
+          <Check checked={hasMoldLead} onChange={setHasMoldLead} label="Mold / lead hazard"/>
+        </div>
+      </div>
+      <div style={{padding:"0 14px"}}><button style={S.btn} onClick={calc}>GENERATE PLAN →</button></div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB 2 — PROBLEM SOLVER
+// ═══════════════════════════════════════════════════════════════════
+function ProblemSolver(){
+  const[sel,setSel]=useState(null);
+  const[scriptOpen,setScriptOpen]=useState(false);
+  const uc={HIGH:"#f59e0b",CRITICAL:"#f87171",MEDIUM:"#60a5fa"};
+  if(!sel) return(
+    <div style={S.sec}>
+      <div style={S.secLabel}>Select the Problem</div>
+      <div style={{display:"flex",flexDirection:"column",gap:7}}>
+        {PROBLEMS.map(p=>(
+          <div key={p.id} onClick={()=>{setSel(p);setScriptOpen(false);}} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:"11px 13px",display:"flex",alignItems:"center",gap:12,cursor:"pointer"}}>
+            <span style={{fontSize:20}}>{p.icon}</span>
+            <div style={{flex:1}}><div style={{fontSize:13,fontWeight:700,color:"#f1f5f9"}}>{p.label}</div></div>
+            <span style={S.pill(uc[p.urgency])}>{p.urgency}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+  const uc2=uc[sel.urgency];
+  return(
+    <div>
+      <div style={{...S.sec,paddingBottom:10}}><button onClick={()=>setSel(null)} style={{background:"none",border:"none",color:C.muted,fontSize:13,cursor:"pointer",padding:0}}>← Back</button></div>
+      <div style={S.card(uc2)}>
+        <div style={S.cardHead(uc2)}>
+          <span style={{fontSize:22}}>{sel.icon}</span>
+          <div><div style={S.cardName}>{sel.label}</div><div style={S.cardBadge(uc2)}>URGENCY: {sel.urgency}</div></div>
+        </div>
+        <div style={S.cardBody}>
+          <div style={S.when}>{sel.summary}</div>
+          <div style={S.subLabel}>Step-by-Step Action</div>
+          <ul style={{listStyle:"none",margin:"0 0 12px",padding:0}}>
+            {sel.steps.map((s,i)=>(
+              <li key={i} style={S.stepItem}>
+                <div style={{display:"flex",gap:8,alignItems:"flex-start"}}>
+                  <span style={{flexShrink:0,fontSize:11,fontWeight:700,color:uc2,paddingTop:1,minWidth:20}}>{i+1}.</span>
+                  <span style={S.stepA}>{s.a}</span>
+                </div>
+                <div style={{...S.stepD,marginLeft:28}}>{s.d}</div>
+              </li>
+            ))}
+          </ul>
+          <div style={S.subLabel}>Key Contacts</div>
+          {sel.contacts.map(cid=>{const c=CONTACTS_INIT.find(x=>x.id===cid);if(!c)return null;return <div key={cid} style={{...S.contactBox,marginBottom:7}}><strong style={{color:"#f1f5f9"}}>{c.name}</strong>{"\n"}📞 {c.contact}{"\n"}{c.address}</div>;})}
+          <div onClick={()=>setScriptOpen(!scriptOpen)} style={{background:"rgba(59,130,246,0.07)",border:"1px solid rgba(96,165,250,0.18)",borderRadius:8,padding:"10px 12px",cursor:"pointer",marginTop:4}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{fontSize:12,fontWeight:700,color:C.accent}}>📞 Call Script</span><span style={{color:C.accent,fontSize:12}}>{scriptOpen?"▲":"▼"}</span></div>
+            {scriptOpen&&<div style={{fontSize:12,color:"#cbd5e1",lineHeight:1.7,marginTop:10,fontStyle:"italic"}}>"{sel.callScript}"</div>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB 3 — CONTACT DIRECTORY (live status persisted)
+// ═══════════════════════════════════════════════════════════════════
+function ContactDirectory(){
+  const[statuses,setStatuses]=useState({});
+  const[filter,setFilter]=useState("All");
+  const[expandedId,setExpandedId]=useState(null);
+
+  // Load saved statuses on mount — storage is optional, never blocks render
+  useEffect(()=>{
+    let cancelled=false;
+    (async()=>{
+      try{
+        if(typeof window==="undefined"||!window.storage)return;
+        const r=await window.storage.get("eac:contact-statuses");
+        if(!cancelled&&r&&r.value){
+          const parsed=JSON.parse(r.value);
+          if(parsed&&typeof parsed==="object")setStatuses(parsed);
+        }
+      }catch(e){/* storage unavailable or key missing — use default empty state */}
+    })();
+    return()=>{cancelled=true;};
+  },[]);
+
+  function updateStatus(id,val){
+    const next={...statuses,[id]:val};
+    setStatuses(next);
+    // Persist in background — non-blocking, fully optional
+    try{
+      if(window.storage&&typeof window.storage.set==="function"){
+        window.storage.set("eac:contact-statuses",JSON.stringify(next)).catch(()=>{});
+      }
+    }catch(e){}
+  }
+
+  const cats=["All",...Array.from(new Set(CONTACTS_INIT.map(c=>c.cat)))];
+  const filtered=filter==="All"?CONTACTS_INIT:CONTACTS_INIT.filter(c=>c.cat===filter);
+
+  return(
+    <div>
+      <div style={S.sec}>
+        <div style={S.secLabel}>Contact Directory</div>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:14}}>
+          {cats.map(c=><button key={c} onClick={()=>setFilter(c)} style={{padding:"5px 12px",borderRadius:20,border:`1px solid ${filter===c?"rgba(96,165,250,0.45)":C.border}`,background:filter===c?"rgba(59,130,246,0.14)":"transparent",color:filter===c?C.accent:C.muted,fontSize:11,fontWeight:600,cursor:"pointer"}}>{c}</button>)}
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:7}}>
+          {filtered.map(c=>{
+            const st=statusFor(statuses[c.id]||"cold");
+            const isOpen=expandedId===c.id;
+            return(
+              <div key={c.id} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden"}}>
+                <div onClick={()=>setExpandedId(isOpen?null:c.id)} style={{padding:"11px 13px",display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:13,fontWeight:700,color:"#f1f5f9",lineHeight:1.3}}>{c.name}</div>
+                    <div style={{fontSize:11,color:C.muted,marginTop:1}}>{c.cat}</div>
+                  </div>
+                  <span style={S.pill(st.color)}>{st.label}</span>
+                  <span style={{color:C.muted,fontSize:11}}>{isOpen?"▲":"▼"}</span>
+                </div>
+                {isOpen&&(
+                  <div style={{padding:"0 13px 13px",borderTop:`1px solid ${C.border}`}}>
+                    <div style={{paddingTop:10,marginBottom:10}}>
+                      <div style={{...S.subLabel,marginTop:0}}>Relationship Status</div>
+                      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                        {STATUS_OPTIONS.map(s=><button key={s.val} onClick={()=>updateStatus(c.id,s.val)} style={{padding:"5px 12px",borderRadius:20,border:`1px solid rgba(${hr(s.color)},${statuses[c.id]===s.val?0.5:0.2})`,background:statuses[c.id]===s.val?s.bg:"transparent",color:statuses[c.id]===s.val?s.color:C.muted,fontSize:11,fontWeight:700,cursor:"pointer"}}>{s.label}</button>)}
+                      </div>
+                    </div>
+                    <div style={S.contactBox}><strong style={{color:"#f1f5f9"}}>📞 {c.contact}</strong>{"\n"}{c.address}</div>
+                    <div style={{fontSize:12,color:"#94a3b8",lineHeight:1.6,marginBottom:8}}>{c.role}</div>
+                    <div style={{fontSize:11,padding:"4px 8px",background:"rgba(96,165,250,0.05)",border:`1px solid ${C.border}`,borderRadius:6,color:C.muted}}>Coverage: {c.coverageNote}</div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB 4 — ORG INTEL
+// ═══════════════════════════════════════════════════════════════════
+function OrgIntel(){
+  const[sel,setSel]=useState(null);
+  const sc={MEETING_DONE:C.green,EMAIL_SENT:"#f59e0b",NOT_CONTACTED:C.muted,NOT_VISITED:C.muted};
+  const statusKey=s=>s.replace(/\s/g,"_").toUpperCase();
+
+  if(!sel) return(
+    <div style={S.sec}>
+      <div style={S.secLabel}>Pre-Call Org Intelligence</div>
+      <div style={{display:"flex",flexDirection:"column",gap:7}}>
+        {ORG_INTEL.map(o=>{
+          const sk=statusKey(o.status);
+          const c=sc[sk]||C.muted;
+          return(
+            <div key={o.id} onClick={()=>setSel(o)} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:"11px 13px",cursor:"pointer"}}>
+              <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"flex-start"}}>
+                <div><div style={{fontSize:13,fontWeight:700,color:"#f1f5f9"}}>{o.name}</div><div style={{fontSize:11,color:C.muted,marginTop:1}}>{o.person} · {o.type}</div></div>
+                <span style={S.pill(c)}>{o.status.length>14?o.status.slice(0,14)+"…":o.status}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  return(
+    <div>
+      <div style={{...S.sec,paddingBottom:8}}><button onClick={()=>setSel(null)} style={{background:"none",border:"none",color:C.muted,fontSize:13,cursor:"pointer",padding:0}}>← Back</button></div>
+      <div style={S.sec}>
+        <div style={{fontSize:18,fontWeight:800,color:"#f1f5f9",marginBottom:2}}>{sel.name}</div>
+        <div style={{fontSize:12,color:C.muted,marginBottom:10}}>{sel.person} · {sel.title}</div>
+        {[
+          {label:"Their Mission",text:sel.mission,color:C.accent},
+          {label:"Their Client Base",text:sel.theirClient,color:"#94a3b8"},
+          {label:"Your Angle",text:sel.yourAngle,color:C.green},
+          {label:"What They Get From EAC",text:sel.whatTheyGetFromYou,color:C.purple},
+        ].map(b=>(
+          <div key={b.label} style={{marginBottom:10}}>
+            <div style={S.subLabel}>{b.label}</div>
+            <div style={{fontSize:13,color:b.color,lineHeight:1.65,background:"rgba(18,28,52,0.6)",border:`1px solid ${C.border}`,borderRadius:8,padding:"10px 12px"}}>{b.text}</div>
+          </div>
+        ))}
+        <div style={{marginBottom:10}}><div style={S.subLabel}>Lead With This</div><div style={{fontSize:13,color:C.yellow,lineHeight:1.65,background:"rgba(251,191,36,0.06)",border:"1px solid rgba(251,191,36,0.18)",borderRadius:8,padding:"10px 12px",fontStyle:"italic"}}>{sel.leadWith}</div></div>
+        <div style={{marginBottom:10}}><div style={S.subLabel}>Don't Say</div><div style={{fontSize:12,color:C.red,lineHeight:1.65,background:"rgba(248,113,113,0.06)",border:"1px solid rgba(248,113,113,0.14)",borderRadius:8,padding:"10px 12px"}}>{sel.dontSay}</div></div>
+        <div><div style={S.subLabel}>Next Step</div><div style={{fontSize:12,color:C.green,lineHeight:1.65,background:"rgba(0,214,143,0.06)",border:"1px solid rgba(0,214,143,0.18)",borderRadius:8,padding:"10px 12px"}}>{sel.nextStep}</div></div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ROOT
+// ═══════════════════════════════════════════════════════════════════
+const TABS=[{id:"engine",icon:"⚡",label:"Program"},{id:"problems",icon:"🔧",label:"Problems"},{id:"contacts",icon:"📋",label:"Contacts"},{id:"intel",icon:"🧠",label:"Org Intel"}];
+const TITLES={engine:"Program Engine",problems:"Problem Solver",contacts:"Contact Directory",intel:"Org Intel"};
+
+function App(){
+  const[tab,setTab]=useState("engine");
+  const views={engine:<ProgramEngine/>,problems:<ProblemSolver/>,contacts:<ContactDirectory/>,intel:<OrgIntel/>};
+  return(
+    <div style={S.app}>
+      <div style={S.header}><div style={S.hdTag}>Energy Advocate Carolinas</div><div style={S.hdTitle}>{TITLES[tab]}</div></div>
+      <div style={{paddingBottom:16}}>{views[tab]}</div>
+      <div style={S.tabBar}>{TABS.map(t=><button key={t.id} style={S.tab(tab===t.id)} onClick={()=>setTab(t.id)}><span style={{fontSize:18}}>{t.icon}</span><span style={{fontSize:9,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase"}}>{t.label}</span></button>)}</div>
+    </div>
+  );
+}
+
+    // Render the app
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
